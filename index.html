@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moskato Camping | Digital Menu</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- External Configurations -->
+    <script src="config.js"></script>
+    
+    <style>
+        /* CSS Variables and Base Styles */
+        :root {
+            --moskato-blue: #00AEEF;
+            --moskato-orange: #F15A24;
+        }
+
+        .font-header { 
+            font-family: 'Montserrat', sans-serif !important; 
+            font-weight: 800 !important;
+        }
+        
+        .font-body { 
+            font-family: 'Inter', sans-serif !important; 
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: white;
+            color: #111827; /* gray-900 */
+        }
+
+        .text-moskato-blue { color: var(--moskato-blue); }
+        .text-moskato-orange { color: var(--moskato-orange); }
+        .bg-moskato-orange { background-color: var(--moskato-orange); }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: white;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        .sun-pulse {
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Modal Animations */
+        .modal-enter {
+            animation: zoomIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        .modal-exit {
+            animation: zoomOut 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes zoomOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.95); }
+        }
+
+        /* Skeleton Shimmer */
+        .skeleton {
+            background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Gradient Overlay for Modal Image */
+        .image-gradient {
+            background: linear-gradient(to top, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 40%);
+        }
+    </style>
+</head>
+<body class="font-body">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="text-center p-8">
+            <img src="logo-moskato.png" class="sun-pulse w-64 h-auto mx-auto" alt="Moskato Camping Logo">
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-100 z-40 px-6 py-4">
+        <div class="max-w-xl mx-auto flex flex-col items-center">
+            <img src="logo-moskato.png" class="h-16 w-auto mb-4" alt="Moskato Camping Logo">
+            
+            <div class="flex items-center justify-between w-full">
+                <!-- Language Selector -->
+                <div class="flex gap-4 text-xs font-semibold text-gray-400 font-body">
+                    <button onclick="setLang('al')" id="btn-al" class="transition-colors duration-200">AL</button>
+                    <button onclick="setLang('en')" id="btn-en" class="transition-colors duration-200 text-moskato-orange">EN</button>
+                    <button onclick="setLang('de')" id="btn-de" class="transition-colors duration-200">DE</button>
+                    <button onclick="setLang('pl')" id="btn-pl" class="transition-colors duration-200">PL</button>
+                </div>
+
+                <!-- Currency Toggle -->
+                <button onclick="toggleCurrency()" class="flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-full text-xs font-bold text-gray-700 hover:bg-white transition-all shadow-sm">
+                    <i class="fa-solid fa-arrows-rotate text-moskato-blue"></i>
+                    <span id="currency-label" class="font-body">LEKE</span>
+                    <span id="exchange-rate-display" class="text-[10px] text-gray-400 font-normal font-body"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-xl mx-auto p-6 pb-32">
+        <div id="menu-content">
+            <!-- JavaScript will inject menu items here -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer-links" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-4 py-3 z-40">
+        <!-- Rendered by JavaScript -->
+    </footer>
+
+    <!-- Photo Modal -->
+    <div id="photo-modal" class="fixed inset-0 bg-black/95 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm" onclick="closeModal()">
+        <div class="relative w-full max-w-lg overflow-hidden flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closeModal()" class="absolute top-0 right-0 p-4 text-white hover:text-moskato-orange transition-colors z-50">
+                <i class="fa-solid fa-xmark text-3xl"></i>
+            </button>
+
+            <!-- Image Container -->
+            <div class="relative w-full aspect-square rounded-2xl overflow-hidden shadow-2xl bg-gray-900 border border-white/10">
+                <div id="image-skeleton" class="absolute inset-0 skeleton"></div>
+                <div class="absolute inset-0 image-gradient pointer-events-none z-10"></div>
+                <img id="modal-img" src="" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" onload="imageLoaded()">
+            </div>
+
+            <!-- Content Area Below Image -->
+            <div class="w-full mt-6 bg-white rounded-2xl p-6 shadow-xl text-center">
+                <h3 id="modal-title" class="text-2xl font-header tracking-tight text-gray-900 mb-2 italic"></h3>
+                <div class="h-1 w-12 bg-moskato-orange mx-auto mb-4 rounded-full"></div>
+                <p id="modal-description" class="text-sm font-body text-gray-500 leading-relaxed max-w-sm mx-auto"></p>
+                <p class="text-[10px] text-gray-300 font-bold tracking-widest mt-6 uppercase">Moskato Camping & Kitchen</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+        let showInEuro = false;
+
+        function getRoundedEuro(leke) {
+            const euroValue = leke / SETTINGS.exchangeRate;
+            const roundedMultiple = Math.round(euroValue * 10) / 10;
+            return roundedMultiple.toFixed(2);
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-content');
+            container.innerHTML = '';
+
+            MENU_DATA.forEach((cat) => {
+                const catHeader = document.createElement('h2');
+                catHeader.className = "text-xl font-header mt-12 mb-6 border-b-4 border-moskato-orange pb-2 inline-block italic text-gray-800";
+                catHeader.innerText = cat.category[currentLang];
+                container.appendChild(catHeader);
+
+                cat.items.forEach(item => {
+                    const priceVal = showInEuro ? getRoundedEuro(item.price) : item.price;
+                    const priceSymbol = showInEuro ? "€" : "L";
+                    const priceColorClass = showInEuro ? "text-moskato-orange" : "text-gray-900";
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = "flex justify-between items-center py-5 border-b border-gray-50 group active:bg-gray-50 transition-colors px-1 rounded-lg";
+                    
+                    itemDiv.innerHTML = `
+                        <div class="flex-1 pr-4">
+                            <h3 class="font-semibold font-body text-gray-800 text-[15px] leading-tight italic tracking-tight">${item.names[currentLang]}</h3>
+                            <button onclick='openModal(${JSON.stringify(item)})' 
+                                    class="text-[10px] font-bold uppercase tracking-widest text-moskato-blue mt-2 flex items-center gap-1.5 hover:text-moskato-orange transition-colors font-body">
+                                <i class="fa-solid fa-camera-retro"></i> VIEW PHOTO
+                            </button>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold text-lg font-body ${priceColorClass}">
+                                ${priceVal}<span class="text-xs ml-0.5 font-bold">${priceSymbol}</span>
+                            </span>
+                        </div>
+                    `;
+                    container.appendChild(itemDiv);
+                });
+            });
+        }
+
+        function renderFooter() {
+            const footer = document.getElementById('footer-links');
+            const wifiLink = `WIFI:S:${SETTINGS.wifiName};T:WPA;P:${SETTINGS.wifiPassword};;`;
+            
+            footer.innerHTML = `
+                <div class="max-w-xl mx-auto flex flex-col gap-3">
+                    <div class="flex justify-around items-center text-[10px] text-gray-400 uppercase tracking-widest font-bold">
+                        <a href="${SETTINGS.mapsLink}" target="_blank" class="flex gap-2 items-center hover:text-moskato-orange transition-colors">
+                            <i class="fa-solid fa-location-dot text-moskato-orange"></i>
+                            <span class="font-body">Himarë, Albania</span>
+                        </a>
+                        <div class="h-4 w-px bg-gray-100"></div>
+                        <a href="${wifiLink}" class="flex gap-2 items-center hover:text-moskato-blue transition-colors">
+                            <i class="fa-solid fa-wifi text-moskato-blue"></i>
+                            <span class="font-body">Wi-Fi</span>
+                        </a>
+                    </div>
+                    
+                    <div class="h-px w-full bg-gray-50"></div>
+                    
+                    <div class="flex justify-around items-center">
+                        <a href="https://www.instagram.com/camping_moskato_albania/" target="_blank" class="flex items-center gap-1.5 text-gray-400 hover:text-[#E1306C] transition-colors text-[10px] font-bold uppercase tracking-widest">
+                            <i class="fa-brands fa-instagram text-base"></i>
+                            <span class="font-body hidden sm:inline">Instagram</span>
+                        </a>
+                        <a href="https://wa.me/355674905519" target="_blank" class="flex items-center gap-1.5 text-gray-400 hover:text-[#25D366] transition-colors text-[10px] font-bold uppercase tracking-widest">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span class="font-body hidden sm:inline">WhatsApp</span>
+                        </a>
+                        <a href="https://www.moskato-camping.com/?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQMMjU2MjgxMDQwNTU4AAGnLrKvkZXhlqd6_XsYvBkfqElDeUf_yhEG0B6MZ7ZaB5OqWlWFUuQ_e4TSm3E_aem_X3kfu0lLRIbqsbbu3a0MWA" target="_blank" class="flex items-center gap-1.5 text-gray-400 hover:text-moskato-blue transition-colors text-[10px] font-bold uppercase tracking-widest">
+                            <i class="fa-solid fa-globe text-base"></i>
+                            <span class="font-body hidden sm:inline">Website</span>
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.querySelectorAll('header .flex button').forEach(b => {
+                b.classList.remove('text-moskato-orange', 'scale-110');
+                b.classList.add('text-gray-400');
+            });
+            const selectedBtn = document.getElementById('btn-' + lang);
+            selectedBtn.classList.add('text-moskato-orange', 'scale-110');
+            selectedBtn.classList.remove('text-gray-400');
+            renderMenu();
+        }
+
+        function toggleCurrency() {
+            showInEuro = !showInEuro;
+            const label = document.getElementById('currency-label');
+            label.innerText = showInEuro ? 'EURO' : 'LEKE';
+            renderMenu();
+        }
+
+        function openModal(item) {
+            const modal = document.getElementById('photo-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDesc = document.getElementById('modal-description');
+            const skeleton = document.getElementById('image-skeleton');
+
+            modalTitle.innerText = item.names[currentLang];
+            modalDesc.innerText = item.description[currentLang];
+            modalImg.src = item.img;
+            modalImg.classList.add('opacity-0');
+            skeleton.classList.remove('hidden');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.querySelector('div').classList.remove('modal-exit');
+            modal.querySelector('div').classList.add('modal-enter');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function imageLoaded() {
+            const modalImg = document.getElementById('modal-img');
+            const skeleton = document.getElementById('image-skeleton');
+            modalImg.classList.remove('opacity-0');
+            skeleton.classList.add('hidden');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('photo-modal');
+            const modalBody = modal.querySelector('div');
+            modalBody.classList.remove('modal-enter');
+            modalBody.classList.add('modal-exit');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }, 200);
+        }
+
+        window.addEventListener('load', () => {
+            document.getElementById('exchange-rate-display').innerText = `1€=${SETTINGS.exchangeRate}L`;
+            renderMenu();
+            renderFooter();
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.visibility = 'hidden';
+                }, 800);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
